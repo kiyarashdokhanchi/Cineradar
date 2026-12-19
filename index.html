@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CineRadar — رادار کیفیت خوب فیلم، سریال، انیمه و باکس آفیس</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <!-- Top IMDb-Style Header -->
+  <header class="top-bar">
+    <div class="top-right">
+      <div class="imdb-brand">
+        <span class="imdb-badge">CineRadar</span>
+        <span class="ver-pill">v1</span>
+      </div>
+    </div>
+    <div class="top-left">
+      <button class="btn sm gold" id="installPwaBtn" style="display:none;">📲 نصب اپ</button>
+      <button class="icon-btn" id="refreshActiveBtn" title="به‌روزرسانی صفحه فعلی">🔄</button>
+      <button class="icon-btn" id="openSettingsBtn" title="تنظیمات و کلیدهای API">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Views -->
+  <main class="main-views" id="mainViews">
+
+    <!-- API Setup Prompt Banner (shown only if TMDB key not entered yet) -->
+    <div class="setup-banner" id="tmdbSetupBanner" style="display:none;">
+      <div class="row-between wrap gap-8">
+        <div>
+          <strong style="color:var(--gold);">🔑 کلید رایگان TMDB را وارد کن</strong>
+          <p class="muted-xs" style="margin-top:3px;">برای نمایش فیلم‌های کیفیت خوب، تقویم ماهانه، گیشه و نمره IMDb کلید رایگان TMDB را در تنظیمات وارد کن (بخش انیمه همین الان بدون کلید هم کار می‌کند!).</p>
+        </div>
+        <button class="btn sm gold" id="bannerOpenSettingsBtn">⚙️ وارد کردن کلید</button>
+      </div>
+    </div>
+
+    <!-- Watchlist Ready-to-Download Alert Banner -->
+    <div class="ready-alert-banner" id="watchlistReadyBanner" style="display:none;"></div>
+
+    <!-- ==================== VIEW 1: HQ RELEASES (تازه باکیفیت‌ها) ==================== -->
+    <section class="view active" id="viewHq">
+      <div class="card hero-card">
+        <div class="row-between wrap gap-8">
+          <div>
+            <h2 class="section-title">🔥 تازه کیفیت خوبشون اومده</h2>
+            <p class="muted-xs" id="hqSubtitle">نسخه‌های WEB-DL و Blu-ray منتشرشده در ۴۵ روز اخیر</p>
+          </div>
+          <select id="hqMinRatingSelect" class="form-select sm" title="حداقل امتیاز">
+            <option value="0">همه امتیازها</option>
+            <option value="6">⭐ 6.0+</option>
+            <option value="6.5" selected>⭐ 6.5+</option>
+            <option value="7">⭐ 7.0+</option>
+            <option value="7.5">⭐ 7.5+</option>
+          </select>
+        </div>
+
+        <!-- Media Type Segmented Tabs -->
+        <div class="seg-tabs" id="hqMediaTabs">
+          <button class="seg-btn active" data-type="movie">🎬 فیلم (WEB-DL)</button>
+          <button class="seg-btn" data-type="tv">📺 سریال‌ها</button>
+          <button class="seg-btn" data-type="anime">🇯🇵 انیمه‌های فصل</button>
+        </div>
+
+        <!-- Genre Filter Chips (for Movies/TV) -->
+        <div class="chip-scroll" id="hqGenreChips">
+          <button class="chip active" data-genre="">همه ژانرها</button>
+          <button class="chip" data-genre="80">جنایی</button>
+          <button class="chip" data-genre="53">هیجان‌انگیز</button>
+          <button class="chip" data-genre="9648">معمایی</button>
+          <button class="chip" data-genre="878">علمی‌تخیلی</button>
+          <button class="chip" data-genre="28">اکشن</button>
+          <button class="chip" data-genre="18">درام</button>
+          <button class="chip" data-genre="27">ترسناک</button>
+          <button class="chip" data-genre="35">کمدی</button>
+          <button class="chip" data-genre="16">انیمیشن</button>
+        </div>
+      </div>
+
+      <div class="media-grid" id="hqGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: RELEASE CALENDAR (تقویم انتشار) ==================== -->
+    <section class="view" id="viewCalendar">
+      <div class="card hero-card">
+        <div class="row-between wrap gap-8">
+          <div>
+            <h2 class="section-title">📅 تقویم انتشار کیفیت خوب</h2>
+            <p class="muted-xs">تاریخ دقیق آمدن نسخه دیجیتال (WEB-DL / Blu-ray) فیلم‌ها و جدول هفتگی انیمه</p>
+          </div>
+        </div>
+
+        <div class="seg-tabs" id="calModeTabs">
+          <button class="seg-btn active" data-cal="movies">🎬 تقویم ماهانه فیلم‌ها</button>
+          <button class="seg-btn" data-cal="anime">🇯🇵 جدول هفتگی انیمه</button>
+        </div>
+
+        <!-- Movie Monthly Controls -->
+        <div id="calMovieControls" class="stack-8">
+          <div class="cal-month-nav">
+            <button class="icon-btn" id="calPrevMonthBtn" title="ماه قبل">❯</button>
+            <div class="cal-month-label" id="calMonthLabel">...</div>
+            <button class="icon-btn" id="calNextMonthBtn" title="ماه بعد">❮</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+          </div>
+          <div class="cal-days-grid" id="calDaysGrid"></div>
+          <div class="row-between wrap gap-6">
+            <span class="muted-xs" id="calFilterInfo">نمایش کل فیلم‌های باکیفیت این ماه</span>
+            <button class="mini-btn gold" id="calShowAllMonthBtn" style="display:none;">نمایش کل ماه</button>
+          </div>
+        </div>
+
+        <!-- Anime Weekly Schedule Controls -->
+        <div id="calAnimeControls" style="display:none;">
+          <div class="chip-scroll" id="animeDayChips">
+            <button class="chip active" data-day="saturday">شنبه</button>
+            <button class="chip" data-day="sunday">یکشنبه</button>
+            <button class="chip" data-day="monday">دوشنبه</button>
+            <button class="chip" data-day="tuesday">سه‌شنبه</button>
+            <button class="chip" data-day="wednesday">چهارشنبه</button>
+            <button class="chip" data-day="thursday">پنج‌شنبه</button>
+            <button class="chip" data-day="friday">جمعه</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-list" id="calResultsList"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: BOX OFFICE (گیشه و باکس آفیس) ==================== -->
+    <section class="view" id="viewBoxOffice">
+      <div class="card hero-card">
+        <div class="row-between wrap gap-8">
+          <div>
+            <h2 class="section-title">💰 گیشه و باکس آفیس جهانی</h2>
+            <p class="muted-xs">پرفروش‌ترین فیلم‌های روی پرده و جدید — همراه با بودجه، فروش کل و وضعیت کیفیت خوب</p>
+          </div>
+        </div>
+        <div class="seg-tabs" id="boxOfficeModeTabs">
+          <button class="seg-btn active" data-bo="now">🎟️ در حال اکران (جدید)</button>
+          <button class="seg-btn" data-bo="year">🏆 پرفروش‌ترین‌های امسال</button>
+        </div>
+      </div>
+
+      <div class="stack-list" id="boxOfficeList"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: SEARCH (جست‌وجو) ==================== -->
+    <section class="view" id="viewSearch">
+      <div class="card hero-card">
+        <h2 class="section-title">🔍 جست‌وجوی فیلم، سریال و انیمه</h2>
+        <p class="muted-xs">نمره IMDb، خلاصه فارسی، تاریخ کیفیت خوب، گیشه و لینک مستقیم دانلود در myf2ms.top</p>
+
+        <div class="input-row">
+          <input type="text" id="searchQueryInput" placeholder="مثلاً: Oppenheimer یا Mindhunter یا Attack on Titan" style="direction:ltr; flex:1;" />
+          <button class="btn gold" id="searchRunBtn">🔍 جست‌وجو</button>
+        </div>
+
+        <div class="seg-tabs" id="searchScopeTabs">
+          <button class="seg-btn active" data-scope="tmdb">🎬 فیلم و سریال</button>
+          <button class="seg-btn" data-scope="anime">🇯🇵 انیمه (MAL)</button>
+        </div>
+      </div>
+
+      <div class="media-grid" id="searchResultsGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: MY WATCHLIST (لیست انتظار من) ==================== -->
+    <section class="view" id="viewWatchlist">
+      <div class="card hero-card">
+        <div class="row-between wrap gap-8">
+          <div>
+            <h2 class="section-title">⭐ لیست انتظار و پیگیری من</h2>
+            <p class="muted-xs">وضعیت کیفیت خوب (WEB-DL / Blu-ray) فیلم‌های لیستت خودکار چک می‌شود</p>
+          </div>
+          <button class="btn sm gold" id="recheckWatchlistBtn">🔍 چک کیفیت خوب</button>
+        </div>
+
+        <div class="seg-tabs" id="wlFilterTabs">
+          <button class="seg-btn active" data-wl="pending">⏳ در انتظار / آماده</button>
+          <button class="seg-btn" data-wl="watched">✅ دیده‌شده‌ها</button>
+        </div>
+      </div>
+
+      <div class="stack-list" id="watchlistContainer"></div>
+    </section>
+  </main>
+
+  <!-- Bottom IMDb-Style Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="viewHq">
+      <span class="nav-ico">🔥</span>
+      <span class="nav-lbl">باکیفیت‌ها</span>
+    </button>
+    <button class="nav-btn" data-view="viewCalendar">
+      <span class="nav-ico">📅</span>
+      <span class="nav-lbl">تقویم</span>
+    </button>
+    <button class="nav-btn" data-view="viewBoxOffice">
+      <span class="nav-ico">💰</span>
+      <span class="nav-lbl">باکس آفیس</span>
+    </button>
+    <button class="nav-btn" data-view="viewSearch">
+      <span class="nav-ico">🔍</span>
+      <span class="nav-lbl">جست‌وجو</span>
+    </button>
+    <button class="nav-btn" data-view="viewWatchlist">
+      <span class="nav-ico">⭐</span>
+      <span class="nav-lbl">لیست <b id="navWlCount">0</b></span>
+    </button>
+  </nav>
+
+  <!-- DETAIL MODAL (IMDb Rating + Plot Summary + HQ Date + Box Office + myf2ms.top Download) -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal detail-modal">
+      <div class="detail-top-bar">
+        <span class="imdb-badge sm">CineRadar</span>
+        <button class="icon-btn" id="closeDetailModalBtn">✕</button>
+      </div>
+      <div class="detail-scroll" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="row-between">
+        <h3 style="color:var(--gold);">⚙️ تنظیمات CineRadar</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="setting-col">
+        <label>آدرس سایت دانلود (پیش‌فرض Film2Movie):</label>
+        <input type="text" id="optDownloadSite" value="https://www.myf2ms.top/" style="direction:ltr;" placeholder="https://www.myf2ms.top/" />
+        <small class="muted-xs">اگر بعداً آدرس سایت فیلتر شد و دامنه جدید داد، فقط این خط را عوض کن تا دکمه‌های دانلود کل برنامه آپدیت شوند.</small>
+      </div>
+
+      <div class="setting-col">
+        <label>کلید رایگان TMDB API (ضروری برای فیلم، سریال، تقویم و گیشه):</label>
+        <input type="text" id="optTmdbKey" placeholder="API Key (v3) یا Read Access Token از themoviedb.org" style="direction:ltr; font-family:Consolas,monospace; font-size:12px;" />
+        <small class="muted-xs">
+          رایگان و دائمی از <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--gold);">themoviedb.org/settings/api</a> (هم API Key کوتاه و هم Access Token بلند را خودکار تشخیص می‌دهد).
+        </small>
+      </div>
+
+      <div class="setting-col">
+        <label>کلید رایگان OMDb API (برای نمره دقیق IMDb و Rotten Tomatoes):</label>
+        <input type="text" id="optOmdbKey" placeholder="مثلاً: a1b2c3d4 (اختیاری — رایگان از omdbapi.com)" style="direction:ltr; font-family:Consolas,monospace; font-size:12px;" />
+        <small class="muted-xs">
+          در ۳۰ ثانیه از <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" style="color:var(--gold);">omdbapi.com/apikey.aspx</a> (گزینه FREE) می‌گیری و با ایمیل فعال می‌کنی تا نمره دقیق IMDb، تعداد رأی و Rotten Tomatoes روی فیلم‌ها و سریال‌ها بیفتد.
+        </small>
+      </div>
+
+      <label class="setting-row">
+        <span>🌐 ترجمه خودکار خلاصه داستان به فارسی (در صورت نبود متن فارسی)</span>
+        <input type="checkbox" id="optAutoTranslatePlot" checked />
+      </label>
+
+      <div id="apiTestBox" class="info-box" style="display:none;"></div>
+
+      <div class="row-between wrap gap-8">
+        <button class="btn sm" id="testApisBtn">🔌 تست اتصال API</button>
+        <button class="btn gold" id="saveSettingsBtn">💾 ذخیره تنظیمات</button>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="row-between wrap gap-8">
+        <span class="muted-xs">پشتیبان‌گیری لیست انتظار و تنظیمات:</span>
+        <div class="row gap-6">
+          <button class="btn sm" id="exportBackupBtn">⬇ بکاپ</button>
+          <button class="btn sm" id="importBackupBtn">⬆ بازیابی</button>
+          <input type="file" id="importBackupInput" accept=".json" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
