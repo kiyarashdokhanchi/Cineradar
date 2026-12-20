@@ -1,7 +1,7 @@
 {
   "name": "CineRadar — رادار کیفیت خوب فیلم، سریال و انیمه",
   "short_name": "CineRadar",
-  "description": "اطلاع از انتشار کیفیت خوب فیلم‌ها (WEB-DL / Blu-ray)، تقویم ماهانه، گیشه و باکس آفیس، نمره IMDb و دانلود از Film2Movie",
+  "description": "اطلاع از انتشار کیفیت خوب فیلم‌ها (WEB-DL / Blu-ray)، تقویم ماهانه، گیشه و باکس آفیس، نمره IMDb، دانلود فیلم از Film2Movie و انیمه از AnimeGate",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
